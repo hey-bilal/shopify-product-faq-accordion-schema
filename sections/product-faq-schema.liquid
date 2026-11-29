@@ -1,0 +1,62 @@
+{%- comment -%}
+  Native Shopify Product FAQ Accordion + Automatic FAQPage JSON-LD
+  Author: Muhammad Bilal Shakeel (Goofy Developer) — https://buildwithgoofy.com
+{%- endcomment -%}
+
+<section class="bwg-faq" aria-labelledby="bwg-faq-heading">
+  <h2 id="bwg-faq-heading">{{ section.settings.heading }}</h2>
+  <div class="bwg-faq__list">
+    {%- for block in section.blocks -%}
+      <details class="bwg-faq__item" {{ block.shopify_attributes }}>
+        <summary>{{ block.settings.question }}</summary>
+        <div class="bwg-faq__answer">{{ block.settings.answer }}</div>
+      </details>
+    {%- endfor -%}
+  </div>
+</section>
+
+{%- if section.blocks.size > 0 -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {%- for block in section.blocks -%}
+    {
+      "@type": "Question",
+      "name": {{ block.settings.question | json }},
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": {{ block.settings.answer | strip_html | json }}
+      }
+    }{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  ]
+}
+</script>
+{%- endif -%}
+
+<style>
+  .bwg-faq { max-width: 820px; margin: 32px auto; padding: 0 16px; }
+  .bwg-faq__item { border: 1px solid rgba(0,0,0,.12); border-radius: 10px; margin-bottom: 10px; padding: 14px 18px; }
+  .bwg-faq__item summary { font-weight: 600; cursor: pointer; list-style: none; }
+  .bwg-faq__answer { margin-top: 10px; font-size: 14.5px; line-height: 1.6; opacity: .85; }
+</style>
+
+{% schema %}
+{
+  "name": "Product FAQ + Schema",
+  "settings": [{ "type": "text", "id": "heading", "label": "Heading", "default": "Frequently Asked Questions" }],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "FAQ Item",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "What is your return policy?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>7-day easy returns on all unworn items.</p>" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Product FAQ + Schema" }]
+}
+{% endschema %}
